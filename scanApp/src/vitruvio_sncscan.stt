@@ -580,6 +580,12 @@ ss scan_status_mode {
 		} state ending
 		when () {
 			for (j=0; j < num_det; j++) {
+				if (detector_type[j] >= 2) {
+					generate_filename_with_time(data_paths[j], sizeof(data_paths[j]), data_out[j], sizeof(data_out[j]), full_save_path, name_exp_pv, detector[j], current_point);
+					pvPut(data_out[j],SYNC);
+				}
+			}
+			for (j=0; j < num_det; j++) {
 				for (k=0; k<num_mot; k++) {
 					fprintf(detector_files[j], "%.3f\t%.3f\t", motor_ma[k], motor_pos[k]);
 				}
@@ -620,8 +626,8 @@ ss scan_status_mode {
 					fprintf(detector_files[j], "%.0f\n", detector_data[j]);
 					fflush(detector_files[j]);
 				} else if (detector_type[j] == 2) {
-					generate_filename_with_time(data_paths[j], sizeof(data_paths[j]), data_out[j], sizeof(data_out[j]), full_save_path, name_exp_pv, detector[j], current_point);
-					pvPut(data_out[j],SYNC);
+//					generate_filename_with_time(data_paths[j], sizeof(data_paths[j]), data_out[j], sizeof(data_out[j]), full_save_path, name_exp_pv, detector[j], current_point);
+//					pvPut(data_out[j],SYNC);
 //					fprintf(detector_files[j], "%s\n", data_paths[j]);
 					fprintf(detector_files[j], "%s\n", data_out[j]);
 					fflush(detector_files[j]);
