@@ -95,11 +95,11 @@ int flags[20];
 
 // Motors
 string motor[20]; assign motor to "{user}:motor"; monitor motor;
-string mot_command[7]; assign mot_command to "{user}:motor_command"; monitor mot_command;
+string mot_command[8]; assign mot_command to "{user}:motor_command"; monitor mot_command;
 
 // Detectors
 string detector[20]; assign detector to "{user}:detector"; monitor detector;
-string det_command[9]; assign det_command to "{user}:detector_command"; monitor det_command;
+string det_command[10]; assign det_command to "{user}:detector_command"; monitor det_command;
 
 double motget; assign motget to ""; monitor motget;
 double motset; assign motset to ""; monitor motset;
@@ -117,6 +117,7 @@ int motor_mov[20]; assign motor_mov to {}; monitor motor_mov;
 int motor_reqpos[20]; assign motor_reqpos to {}; monitor motor_reqpos;
 double motor_pos[20]; assign motor_pos to {}; monitor motor_pos;
 int motor_status[20]; assign motor_status to {}; monitor motor_status;
+string motor_caller[20]; assign motor_caller to {}; monitor motor_caller;
 
 int detector_reqstart[20]; assign detector_reqstart to {}; monitor detector_reqstart;
 int detector_reqready[20]; assign detector_reqready to {}; monitor detector_reqready;
@@ -125,6 +126,7 @@ int detector_reqdata[20]; assign detector_reqdata to {}; monitor detector_reqdat
 double detector_data[20]; assign detector_data to {}; monitor detector_data;
 int detector_type[20]; assign detector_type to{}; monitor detector_type;
 int detector_status[20]; assign detector_status to {}; monitor detector_status;
+string detector_caller[20]; assign detector_caller to {}; monitor detector_caller;
 
 int i;
 int j;
@@ -226,6 +228,9 @@ ss scan_status_mode {
 				command=6;
 				sprintf(temp_string, "%s:%s", motor[i], mot_command[command]);
 				pvAssign(motor_status[i],temp_string);
+				command=7;
+				sprintf(temp_string, "%s:%s", motor[i], mot_command[command]);
+				pvAssign(motor_caller[i],temp_string);
 			}
 			strcpy(local_actual_status, "Motors Parameters Assigned - Status 1");
 			strcpy(actual_status,local_actual_status);
@@ -270,6 +275,9 @@ ss scan_status_mode {
 				command=8;
 				sprintf(temp_string, "%s:%s", detector[i], det_command[command]);
 				pvAssign(detector_filepath[i],temp_string);
+				command=9;
+				sprintf(temp_string, "%s:%s", detector[i], det_command[command]);
+				pvAssign(detector_caller[i],temp_string);
 			}
 			strcpy(local_actual_status, "Detect. Parameters Assigned - Status 2");
 			strcpy(actual_status,local_actual_status);
@@ -355,13 +363,14 @@ ss scan_status_mode {
 		when () {
 			all_connected = 1;
 			for (i = 0; i < num_mot; i++) {
-				if (!pvConnected(motor_mr[i]))    { all_connected=0; printf("Motor %d motor_mr not connected\n",i); }
-				if (!pvConnected(motor_ma[i]))    { all_connected=0; printf("Motor %d motor_ma not connected\n",i); }
-				if (!pvConnected(motor_reqmov[i])){ all_connected=0; printf("Motor %d motor_reqmov not connected\n",i); }
-				if (!pvConnected(motor_mov[i]))   { all_connected=0; printf("Motor %d motor_mov not connected\n",i); }
-				if (!pvConnected(motor_reqpos[i])){ all_connected=0; printf("Motor %d motor_reqpos not connected\n",i); }
-				if (!pvConnected(motor_pos[i]))   { all_connected=0; printf("Motor %d motor_pos not connected\n",i); }
-				if (!pvConnected(motor_status[i])){ all_connected=0; printf("Motor %d motor_status not connected\n",i); }
+				if (!pvConnected(motor_mr[i]))     { all_connected=0; printf("Motor %d motor_mr not connected\n",i); }
+				if (!pvConnected(motor_ma[i]))     { all_connected=0; printf("Motor %d motor_ma not connected\n",i); }
+				if (!pvConnected(motor_reqmov[i])) { all_connected=0; printf("Motor %d motor_reqmov not connected\n",i); }
+				if (!pvConnected(motor_mov[i]))    { all_connected=0; printf("Motor %d motor_mov not connected\n",i); }
+				if (!pvConnected(motor_reqpos[i])) { all_connected=0; printf("Motor %d motor_reqpos not connected\n",i); }
+				if (!pvConnected(motor_pos[i]))    { all_connected=0; printf("Motor %d motor_pos not connected\n",i); }
+				if (!pvConnected(motor_status[i])) { all_connected=0; printf("Motor %d motor_status not connected\n",i); }
+				if (!pvConnected(motor_caller[i])) { all_connected=0; printf("Motor %d motor_caller not connected\n",i); }
 			}
 			for (i = 0; i < num_det; i++) {
 				if (!pvConnected(detector_reqstart[i])) { all_connected=0; printf("Detector %d reqstart not connected\n",i); }
@@ -373,6 +382,7 @@ ss scan_status_mode {
 				if (!pvConnected(detector_status[i]))   { all_connected=0; printf("Detector %d status not connected\n",i); }
 				if (!pvConnected(data_out[i]))          { all_connected=0; printf("Detector %d data_out not connected\n",i); }
 				if (!pvConnected(detector_filepath[i])) { all_connected=0; printf("Detector %d filepath not connected\n",i); }
+				if (!pvConnected(detector_caller[i]))   { all_connected=0; printf("Detector %d detector_caller not connected\n",i); }
 			}
 			if (all_connected==1) {
 				printf("All PVs are connected!\n");
@@ -399,10 +409,14 @@ ss scan_status_mode {
 			for (i = 0; i < num_mot; i++) {
 				motor_status[i]=0;
 				pvPut(motor_status[i],SYNC);
+				strcpy(motor_caller[i], name_exp_pv);
+				pvPut(motor_caller[i],SYNC);
 			}
 			for (i = 0; i < num_det; i++) {
 				detector_status[i]=0;
 				pvPut(detector_status[i],SYNC);
+				strcpy(detector_caller[i], name_exp_pv);
+				pvPut(detector_caller[i],SYNC);
 			}
 //
 //	Move motors to start position
